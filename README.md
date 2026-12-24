@@ -65,6 +65,8 @@ One Workflow per job, with the job id as instance id.
 
 The benchmark also found a bug in an earlier version. A webhook could read "job is running" a moment before the Workflow finished, then restart the finished Workflow, which bought another GPU run. Nobody was charged twice, but it cost a run. `openAttempt` now refuses to start a run for a job that is over, and a test covers it.
 
+![A track whose /run reply was lost: the page says it waits for the webhook before paying for a second run](docs/img/waiting-for-webhook.png)
+
 ### What is still open
 
 - If the `/run` reply is lost and no webhook arrives within 10 minutes, a second job is sent, and the first may run unseen or in parallel. Without an idempotency key on RunPod's side I don't see a way to rule that out. If the first one never reports in, it stays in the table as `unknown` and the page shows its cost as unknown, so it can be compared with the invoice.
@@ -76,6 +78,8 @@ The benchmark also found a bug in an earlier version. A webhook could read "job 
 ## Audio delivery
 
 `/audio/...` answers `206`, `416`, suffix ranges, `If-Range`, `If-None-Match` and `HEAD` from R2. Files are written once under a new key, so they can be cached forever, and `no-transform` keeps proxies from compressing them, which would break ranges. The waveform is 240 numbers stored with the job. The page draws it without requesting any audio.
+
+<img src="docs/img/tracks-390.png" width="300" alt="The same page on a phone, 390 px wide">
 
 ## Cost per job
 
