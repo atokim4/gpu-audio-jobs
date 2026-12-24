@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2024"
+    ],
+    "types": [
+      "./worker-configuration.d.ts",
+      "node"
+    ],
+    "paths": {
+      "#src/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "bench/naive/*.ts",
+    "test/recovery.test.ts",
+    "test/audio.test.ts",
+    "worker-configuration.d.ts"
+  ]
+}

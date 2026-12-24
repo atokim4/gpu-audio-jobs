@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local use. In production: wrangler secret put <NAME>
+RUNPOD_API_KEY=local-standin-key
+SIGNING_SECRET=change-me-to-32-random-bytes

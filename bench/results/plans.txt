@@ -1,0 +1,56 @@
+100,000 jobs, 105,000 or so attempts, Postgres 18, local disk, warm cache, last of 3 runs
+
+## 1. A customer's 20 most recent jobs with GPU time and charge (this customer has 10,000 jobs)
+
+select "page"."id", "page"."title", "page"."status", "page"."error", "page"."output_key", "page"."output_bytes", "page"."duration_ms", "page"."peaks", "page"."created_at", "runs", "charges"."amount_microusd" from (select "id", "customer_id", "title", "status", "input_key", "input_bytes", "output_key", "output_bytes", "duration_ms", "peaks", "error", "created_at", "updated_at" from "jobs" where "jobs"."customer_id" = $1 order by "jobs"."created_at" desc, "jobs"."id" desc limit $2) "page" inner join lateral (select coalesce(jsonb_agg(jsonb_build_object('n', "n", 'state', "state", 'gpuMs', "gpu_ms") order by "n"), '[]') as "runs" from "attempts" where "attempts"."job_id" = "page"."id") "runs" on true left join "charges" on "charges"."job_id" = "page"."id" order by "page"."created_at" desc, "page"."id" desc
+
+Nested Loop Left Join (actual time=0.024..0.143 rows=20.00 loops=1)
+  Buffers: shared hit=181
+  ->  Nested Loop (actual time=0.021..0.112 rows=20.00 loops=1)
+        Buffers: shared hit=101
+        ->  Limit (actual time=0.006..0.015 rows=20.00 loops=1)
+              Buffers: shared hit=18
+              ->  Index Scan using jobs_customer_recent_idx on jobs (actual time=0.006..0.013 rows=20.00 loops=1)
+                    Index Cond: (customer_id = '00000000-0000-4000-8000-000000000001'::uuid)
+                    Index Searches: 1
+                    Buffers: shared hit=18
+        ->  Aggregate (actual time=0.004..0.004 rows=1.00 loops=20)
+              Buffers: shared hit=83
+              ->  Index Scan using attempts_job_n_key on attempts (actual time=0.001..0.001 rows=1.15 loops=20)
+                    Index Cond: (job_id = jobs.id)
+                    Index Searches: 20
+                    Buffers: shared hit=83
+  ->  Index Scan using charges_one_per_job on charges (actual time=0.001..0.001 rows=1.00 loops=20)
+        Index Cond: (job_id = jobs.id)
+        Index Searches: 20
+        Buffers: shared hit=80
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.148 ms
+Execution Time: 0.163 ms
+
+## 2. All GPU runs of one job (every check and every webhook)
+
+select "id", "job_id", "n", "state", "provider_job_id", "provider_retries", "gpu_ms", "sent_at", "created_at" from "attempts" where "attempts"."job_id" = $1 order by "attempts"."n" asc
+
+Index Scan using attempts_job_n_key on attempts (actual time=0.005..0.006 rows=1.00 loops=1)
+  Index Cond: (job_id = '69aefd2c-2fe2-4b3c-8eee-2ec56cc7b194'::uuid)
+  Index Searches: 1
+  Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.038 ms
+Execution Time: 0.012 ms
+
+## 3. Open jobs without a heartbeat for 15 minutes (the sweep)
+
+select "id" from "jobs" where ("jobs"."status" in ($1, $2) and "jobs"."updated_at" < $3) order by "jobs"."updated_at" asc limit $4
+
+Limit (actual time=0.008..0.049 rows=100.00 loops=1)
+  Buffers: shared hit=101
+  ->  Index Scan using jobs_open_idx on jobs (actual time=0.008..0.041 rows=100.00 loops=1)
+        Index Cond: (updated_at < '2026-12-24 08:30:54.404+05'::timestamp with time zone)
+        Index Searches: 1
+        Buffers: shared hit=101
+Planning Time: 0.051 ms
+Execution Time: 0.058 ms

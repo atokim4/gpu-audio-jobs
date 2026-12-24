@@ -1,0 +1,13 @@
+caught | without the state check before /run | AssertionError: calls to /run: expected "vi.fn()" to be called 1 times, but got 2 times
+caught | without the wait for a webhook after a lost /run reply | AssertionError: GPU jobs: expected 2 to be 1 // Object.is equality
+caught | without looking at /status when no webhook comes | AssertionError: job status: expected 'running' to be 'done' // Object.is equality
+caught | without the copy to R2 | AssertionError: audio: expected 404 to be 200 // Object.is equality
+caught | without the unique charge per job | AssertionError: charges: expected [ { amount: 1995 }, { amount: 1995 } ] to deeply equal [ { amount: 1995 } ]
+caught | without the check that a job is still open before a new GPU run | AssertionError: id of a new run: expected 'df839ace-d87f-491f-9d58-bac4c478af29' to be null
+caught | without requeueing through /retry | AssertionError: job status: expected 'failed' to be 'done' // Object.is equality
+caught | without cancelling runs nobody needs | AssertionError: calls to /cancel: expected "vi.fn()" to be called with arguments: [ 'rp-extra' ]
+caught | without the cron sweep | AssertionError: GPU jobs after the sweep: expected +0 to be 1 // Object.is equality
+caught | without the sweep for runs that outlived their job | AssertionError: leftover run after the sweep: expected 'submitted' not to be 'submitted' // Object.is equality
+caught | without asking /status after a lost /retry reply | AssertionError: after a lost reply: expected { winner: null, open: +0 } to deeply equal { winner: null, open: 1 }
+caught | without the webhook signature | AssertionError: webhook without a token: expected 200 to be 403 // Object.is equality
+caught | without the If-Range comparison | AssertionError: If-Range, other file: expected 206 to be 200 // Object.is equality

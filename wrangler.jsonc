@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gpu-audio-jobs",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist/web", "binding": "ASSETS", "run_worker_first": ["/api/*", "/audio/*", "/input/*", "/webhooks/*"] },
+  "observability": { "enabled": true, "logs": { "enabled": true }, "traces": { "enabled": true, "head_sampling_rate": 0.05 } },
+  "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "audio" }],
+  "hyperdrive": [
+    // Local only. In production this is the id of a Hyperdrive config that points at your Postgres.
+    { "binding": "DB", "id": "local", "localConnectionString": "postgres://app:app@127.0.0.1:54390/app" }
+  ],
+  "queues": {
+    "producers": [{ "binding": "EVENTS", "queue": "job-events" }],
+    "consumers": [{ "queue": "job-events", "max_batch_size": 10, "max_batch_timeout": 0, "max_retries": 20 }]
+  },
+  "workflows": [{ "binding": "AUDIO_JOB", "name": "audio-job", "class_name": "AudioJobWorkflow" }],
+  // Every 5 minutes: wake or restart jobs that nobody has touched for a while.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    "PUBLIC_URL": "http://127.0.0.1:8787",
+    "RUNPOD_BASE_URL": "http://127.0.0.1:8790/v2/demo",
+    // Divides every wait below, so 30 minutes can be tested in seconds. 1 in production.
+    "TIME_SCALE": "60",
+    "POLL_EVERY_S": "300",
+    "LOST_REPLY_WAIT_S": "600",
+    "STALE_AFTER_S": "900",
+    // Prices are settings, in millionths of a dollar per GPU second. Put your own endpoint's price here.
+    "GPU_PRICE_MICROUSD_PER_S": "190",
+    // Shows the fault picker in the page and forwards the choice to the stand-in. "0" in production.
+    "FAULT_PICKER": "1"
+  }
+}

@@ -1,0 +1,98 @@
+/* A tape box: aubergine lid, pale card inside, one hot orange for what is playing. */
+:root {
+  --lid: #2b1331;
+  --lid-text: #f1e6f0;
+  --card: #dfe8e3;
+  --sheet: #f3f7f4;
+  --ink: #2b1331;
+  --ink-soft: #5d4a62;
+  --line: #b9c8c0;
+  --hot: #c93a10;
+  --hot-bright: #ff6a3d;
+  --good: #17603c;
+  --wait: #7a4b00;
+  --wave: #9a84a0;
+  color-scheme: light;
+  font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--card);
+  accent-color: var(--hot);
+}
+* { box-sizing: border-box; margin: 0; }
+::selection { background: var(--hot); color: #fff; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.wrap { max-width: 68rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+
+header { background: var(--lid); color: var(--lid-text); }
+header .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; padding-block: 1.1rem; }
+header :focus-visible { outline-color: var(--hot-bright); }
+h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; font-weight: 750; letter-spacing: -0.01em; margin-block: 2.5rem 0.75rem; }
+h3 { font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
+
+.new { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 1rem 1.25rem; align-items: end; padding-block: 1.75rem 0; }
+.field { display: grid; gap: 0.35rem; min-width: 0; }
+label { font-size: 0.875rem; font-weight: 600; }
+select, input[type="file"] {
+  font: inherit; color: inherit; width: 100%; height: 2.875rem; padding: 0 0.75rem;
+  background: var(--sheet); border: 1px solid var(--ink-soft); border-radius: 6px;
+}
+input[type="file"] { padding: 0.45rem 0.5rem; }
+input[type="file"]::file-selector-button { font: inherit; font-weight: 600; color: var(--ink); background: var(--card); border: 0; border-radius: 4px; padding: 0.25rem 0.7rem; margin-right: 0.75rem; cursor: pointer; }
+.primary { font: inherit; font-weight: 700; height: 2.875rem; padding-inline: 1.4rem; min-width: 14.5rem; color: #fff; background: var(--hot); border: 0; border-radius: 6px; cursor: pointer; transition: background 0.15s; }
+.primary:hover { background: #a92d08; }
+.primary:active { background: #8c2405; }
+.primary:disabled { background: var(--ink-soft); cursor: progress; }
+.new .problem { grid-column: 1 / -1; }
+.problem { color: #9b1c1c; font-weight: 600; }
+.quiet { color: var(--ink-soft); max-width: 60ch; }
+
+.tracks { list-style: none; padding: 0 0 4rem; display: grid; gap: 0.75rem; }
+.track { background: var(--sheet); border-radius: 8px; padding: 1.1rem 1.25rem 1rem; display: grid; gap: 0.85rem; }
+.title { display: flex; justify-content: space-between; gap: 1rem; }
+.status { font-weight: 700; color: var(--wait); white-space: nowrap; }
+.done .status { color: var(--good); }
+.failed .status { color: #9b1c1c; }
+.progress { min-height: 4rem; display: flex; align-items: center; color: var(--ink-soft); max-width: 62ch; }
+
+.player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 1rem; align-items: center; }
+.player .problem { grid-column: 1 / -1; }
+.play { width: 3rem; height: 3rem; border-radius: 50%; border: 0; background: var(--lid); cursor: pointer; display: grid; place-items: center; transition: background 0.15s; }
+.play:hover { background: #4a2453; }
+.play svg { width: 1.5rem; fill: var(--lid-text); stroke: var(--lid-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.play path[d*="l11"] { stroke-width: 1.5; }
+.wave { position: relative; height: 4rem; border-radius: 4px; }
+.wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wave path { stroke: var(--wave); stroke-width: 0.62; }
+.wave .done path { stroke: var(--hot); }
+.wave .done { clip-path: inset(0 calc(100% - var(--played)) 0 0); }
+.wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wave:has(input:focus-visible) { outline: 3px solid var(--hot); outline-offset: 3px; }
+.wave::after { content: ""; position: absolute; inset-block: 0; left: var(--played); width: 2px; background: var(--hot); pointer-events: none; }
+.time { font-variant-numeric: tabular-nums; font-size: 0.875rem; color: var(--ink-soft); min-width: 5.5rem; text-align: right; }
+
+.money { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem 2.5rem; border-top: 1px solid var(--line); padding-top: 0.8rem; font-size: 0.9375rem; }
+.runs { list-style: none; padding: 0; display: grid; gap: 0.2rem; align-content: start; }
+.runs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; max-width: 27rem; color: var(--ink-soft); }
+.runs .won { color: var(--ink); font-weight: 600; }
+.number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+dl { display: grid; gap: 0.2rem; }
+dl div { display: flex; justify-content: space-between; gap: 1.5rem; }
+dt { color: var(--ink-soft); }
+dd { font-weight: 700; }
+dd small { font-size: inherit; font-weight: 500; color: var(--wait); }
+dl p { font-size: 0.8125rem; color: var(--ink-soft); }
+
+@media (max-width: 52rem) {
+  .new { grid-template-columns: minmax(0, 1fr); }
+  .money { grid-template-columns: minmax(0, 1fr); }
+  .runs li { max-width: none; }
+}
+@media (max-width: 30rem) {
+  .track { padding-inline: 1rem; }
+  .player { grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 0.75rem; }
+  .time { grid-column: 2; text-align: left; }
+  .wave path { stroke-width: 0.8; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

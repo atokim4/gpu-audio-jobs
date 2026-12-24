@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "naive",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "naive-audio" }],
+  "hyperdrive": [{ "binding": "DB", "id": "local", "localConnectionString": "postgres://app:app@127.0.0.1:54390/app" }],
+  "vars": { "PUBLIC_URL": "", "RUNPOD_BASE_URL": "", "GPU_PRICE_MICROUSD_PER_S": "190", "NAIVE_DEDUPE": "0" }
+}
