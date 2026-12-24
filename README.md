@@ -48,7 +48,7 @@ How to read it:
 - The stand-in is kind in two ways. A job that fails does so only on its first try, and in these runs `/retry` replies are never lost and `/run` never answers 429. Tests cover those last two cases.
 - The counts come from outside the Worker: the stand-in's job log, the charge rows in Postgres, and a checksum of the audio a browser gets.
 
-Raw lines are in [`bench/results`](bench/results). `npm run bench` repeats the runs in about 3 minutes.
+Raw lines are in [`bench/results`](bench/results). `npm run bench` repeats the runs in about 3 minutes. How many extra GPU jobs C needs depends a little on timing: on a busy machine I got 61 instead of 57. The other totals in the table came out the same.
 
 ## How it works
 
